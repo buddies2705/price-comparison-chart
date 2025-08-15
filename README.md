@@ -21,7 +21,7 @@ A React application that displays real-time cryptocurrency price data using the 
 
 1. Clone the repository:
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/buddies2705/price-comparison-chart.git
 cd price-comparison-chart
 ```
 
@@ -113,11 +113,17 @@ src/
 
 ## Contributing
 
-1. Fork the repository
+1. Fork the repository: [https://github.com/buddies2705/price-comparison-chart](https://github.com/buddies2705/price-comparison-chart)
 2. Create a feature branch
 3. Make your changes
 4. Test thoroughly
 5. Submit a pull request
+
+## Live Demo
+
+🌐 **Live Application**: [https://price-comparison-chart-pqxnkzjdo.vercel.app](https://price-comparison-chart-pqxnkzjdo.vercel.app)
+
+📖 **GitHub Repository**: [https://github.com/buddies2705/price-comparison-chart](https://github.com/buddies2705/price-comparison-chart)
 
 ## License
 
