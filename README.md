@@ -1,70 +1,130 @@
-# Getting Started with Create React App
+# Price Comparison Chart
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React application that displays real-time cryptocurrency price data using the Bitquery GraphQL API. The app shows price comparisons for different trading pairs with interactive charts and live data streaming.
+
+## Features
+
+- **Real-time Price Data**: Live streaming of cryptocurrency prices via WebSocket
+- **Interactive Charts**: Zoom, pan, and time range selection with Chart.js
+- **Multiple Currency Pairs**: Support for various base and quote currencies
+- **Live Updates**: Real-time data streaming with keep-alive monitoring
+- **Responsive Design**: Mobile-friendly interface
+- **Local Storage**: Cached currency list and API token persistence
+
+## Prerequisites
+
+- Node.js (v14 or higher)
+- npm or yarn
+- Bitquery API token (get one from [bitquery.io](https://bitquery.io/))
+
+## Installation
+
+1. Clone the repository:
+```bash
+git clone <your-repo-url>
+cd price-comparison-chart
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Start the development server:
+```bash
+npm start
+```
+
+4. Open [http://localhost:3000](http://localhost:3000) in your browser
+
+## Setup
+
+1. **Get a Bitquery API Token**:
+   - Visit [bitquery.io](https://bitquery.io/)
+   - Sign up and get your API token
+   - The token will be stored in your browser's localStorage
+
+2. **Enter Your Token**:
+   - When you first open the app, you'll see a token input screen
+   - Enter your Bitquery API token
+   - Click "Use Token" to validate and save it
+
+3. **Select Currency Pair**:
+   - Choose a base currency (e.g., Bitcoin, Ethereum)
+   - Choose a quote currency (e.g., USDT, USDC, ETH)
+   - Click "Apply" to fetch data
+
+## Usage
+
+### Chart Controls
+- **Zoom**: Use mouse wheel or pinch gestures
+- **Pan**: Hold Ctrl/Cmd and drag
+- **Time Ranges**: Use the time range buttons (1m, 5m, 15m, 1h, 4h, 24h, All)
+- **Reset Zoom**: Click "Reset Zoom" to show all data
+
+### Live Data
+- **Go Live**: Click to start real-time data streaming
+- **Follow**: Toggle to auto-focus on latest data
+- **Status**: Shows connection status (Connecting, Live, Error, etc.)
+
+### Currency Selection
+- **Base Currency**: Type or select from the dropdown
+- **Quote Currency**: Use chips for popular stablecoins or type custom
+- **Refresh**: Click the 🔄 button to refresh the currency list
+
+## API Endpoints
+
+The application uses the following Bitquery endpoints:
+- **REST API**: `https://streaming.bitquery.io/eap`
+- **WebSocket**: `wss://streaming.bitquery.io/eap`
+
+## Security
+
+- API tokens are stored in browser localStorage only
+- No tokens are hardcoded in the source code
+- All sensitive data is masked in console logs
+- The `.gitignore` file excludes common secret files
+
+## Technologies Used
+
+- **React**: Frontend framework
+- **Chart.js**: Charting library with zoom/pan support
+- **GraphQL**: API queries and subscriptions
+- **WebSocket**: Real-time data streaming
+- **Axios**: HTTP client for API requests
+- **localStorage**: Client-side data persistence
+
+## Project Structure
+
+```
+src/
+├── App.js          # Main application component
+├── App.css         # Styles
+├── index.js        # Application entry point
+└── index.css       # Global styles
+```
 
 ## Available Scripts
 
-In the project directory, you can run:
+- `npm start`: Start development server
+- `npm test`: Run tests
+- `npm run build`: Build for production
+- `npm run eject`: Eject from Create React App
 
-### `npm start`
+## Contributing
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## License
 
-### `npm test`
+This project is licensed under the MIT License.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Support
 
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+For issues related to:
+- **Bitquery API**: Contact [Bitquery Support](https://bitquery.io/)
+- **Application Issues**: Open an issue in this repository
