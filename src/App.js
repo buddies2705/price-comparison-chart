@@ -1031,8 +1031,18 @@ function App() {
               <h1>Price Comparison</h1>
               <p>Select base and quote, then explore or go live</p>
             </div>
-            {tokenValid && (
-              <div className="header-right">
+            <div className="header-right">
+              <a 
+                href="https://github.com/buddies2705/price-comparison-chart" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="github-link"
+                title="View source code on GitHub"
+              >
+                <span className="github-icon">📖</span>
+                GitHub
+              </a>
+              {tokenValid && (
                 <button 
                   className="change-token-button"
                   onClick={() => {
@@ -1044,8 +1054,8 @@ function App() {
                 >
                   Change Token
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </header>
