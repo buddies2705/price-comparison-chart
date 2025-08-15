@@ -210,6 +210,62 @@ function App() {
     }
   };
 
+  const checkPairExists = async (baseId, quoteId) => {
+    try {
+      console.log('Checking if pair exists:', { baseId, quoteId });
+      
+      const query = `
+        {
+  Trading {
+    Pairs(
+      where: {Interval: {Time: {Duration: {eq: 1}}}, Currency: {Id: {is: \"${baseId}\"}}, QuoteCurrency: {Id: {is: \"${quoteId}\"}}}
+      limit: {count: 1}
+      orderBy: {descending: Block_Time}
+    ) {
+      Block {
+        Time
+      }
+    }
+  }
+}
+      `;
+      
+      console.log('=== CHECKING PAIR EXISTS ===');
+      console.log('Query:', query);
+      console.log('Variables:', { baseId: `ID: ${baseId}`, quoteId: `ID: ${quoteId}` });
+      
+      const response = await axios.post(
+        BITQUERY_ENDPOINT,
+        { query, variables: {} },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${bitqueryToken}`
+          },
+          timeout: 10000 // 10 second timeout for quick check
+        }
+      );
+
+      console.log('Pair check response status:', response.status);
+      
+      if (response?.data?.errors?.length) {
+        console.error('GraphQL Errors during pair check:', response.data.errors);
+        return false;
+      }
+
+      const pairs = response.data.data?.Trading?.Pairs;
+      const exists = pairs && pairs.length > 0;
+      
+      console.log('Pair exists check result:', exists);
+      console.log('=== PAIR EXISTS CHECK COMPLETE ===');
+      
+      return exists;
+    } catch (err) {
+      console.error('Error checking if pair exists:', err);
+      return false;
+    }
+  };
+
   const fetchBitcoinData = async () => {
     setLoading(true);
     setError(null);
@@ -989,7 +1045,7 @@ function App() {
       
       const wasLive = isLive;
       
-      // Always stop WebSocket first to ensure clean state
+      // 1. Stop WebSocket if running
       if (isLive) {
         console.log('Stopping WebSocket connection for currency change...');
         stopLive();
@@ -998,27 +1054,62 @@ function App() {
         await new Promise(resolve => setTimeout(resolve, 200));
       }
       
-      // Clear existing chart data when changing currencies
+      // 2. Clear all previous data immediately
+      console.log('Clearing all previous data...');
       setBitcoinData([]);
       setError(null);
       
-      // Apply the pending currency changes
+      // 3. Apply the pending currency changes
       setBaseId(pendingBaseId);
       setQuoteId(pendingQuoteId);
       setCurrenciesApplied(true);
       
-      // Fetch new data
-      console.log('Fetching new data for new currency pair...');
-      await fetchBitcoinData();
+      // 4. Check if the pair exists by making a test API call
+      console.log('Checking if currency pair exists...');
+      const pairExists = await checkPairExists(pendingBaseId, pendingQuoteId);
       
-      // Restart live connection if it was running before
-      if (wasLive) {
-        console.log('Restarting WebSocket connection for new currency pair...');
-        setIsLive(true);
+      if (pairExists) {
+        // 5. Fetch new data if pair exists
+        console.log('Currency pair exists, fetching new data...');
+        await fetchBitcoinData();
+        
+        // 6. Restart live connection if it was running before
+        if (wasLive) {
+          console.log('Restarting WebSocket connection for new currency pair...');
+          setIsLive(true);
+        }
+      } else {
+        // 7. Show error and default to Ethereum/USDT
+        console.log('Currency pair does not exist, defaulting to Ethereum/USDT');
+        setError(`Currency pair ${pendingBaseId}/${pendingQuoteId} does not exist. Defaulting to Ethereum/USDT.`);
+        
+        // Set default values
+        setPendingBaseId('bid:ethereum');
+        setPendingQuoteId('usdt');
+        setBaseId('bid:ethereum');
+        setQuoteId('usdt');
+        
+        // Fetch default pair data
+        console.log('Fetching default Ethereum/USDT data...');
+        await fetchBitcoinData();
+        
+        // Restart live connection if it was running before
+        if (wasLive) {
+          console.log('Restarting WebSocket connection for default pair...');
+          setIsLive(true);
+        }
       }
     } catch (error) {
       console.error('Error in applySelection:', error);
       setError(`Failed to apply selection: ${error.message}`);
+      
+      // Fallback to default pair on error
+      console.log('Falling back to default Ethereum/USDT pair...');
+      setPendingBaseId('bid:ethereum');
+      setPendingQuoteId('usdt');
+      setBaseId('bid:ethereum');
+      setQuoteId('usdt');
+      await fetchBitcoinData();
     }
   };
 
@@ -1108,18 +1199,8 @@ function App() {
                   setPendingBaseId(newBaseId);
                   setCurrenciesApplied(false);
                   
-                  // Clear chart data and stop WebSocket when user starts typing a new currency
-                  if (newBaseId !== baseId) {
-                    setBitcoinData([]);
-                    setError(null);
-                    
-                    // Stop WebSocket if it's running
-                    if (isLive) {
-                      console.log('Stopping WebSocket due to base currency change...');
-                      stopLive();
-                      setIsLive(false);
-                    }
-                  }
+                  // Don't clear data or stop WebSocket until Apply is clicked
+                  console.log('Base currency changed to:', newBaseId, '- waiting for Apply button');
                 }} 
                 placeholder="e.g., Bitcoin" 
               />
@@ -1157,18 +1238,8 @@ function App() {
                 setPendingQuoteId(newQuoteId);
                 setCurrenciesApplied(false);
                 
-                // Clear chart data and stop WebSocket when user starts typing a new quote currency
-                if (newQuoteId !== quoteId) {
-                  setBitcoinData([]);
-                  setError(null);
-                  
-                  // Stop WebSocket if it's running
-                  if (isLive) {
-                    console.log('Stopping WebSocket due to quote currency change...');
-                    stopLive();
-                    setIsLive(false);
-                  }
-                }
+                // Don't clear data or stop WebSocket until Apply is clicked
+                console.log('Quote currency changed to:', newQuoteId, '- waiting for Apply button');
               }} 
               placeholder="e.g., USDT" 
             />
@@ -1194,18 +1265,8 @@ function App() {
                     setPendingQuoteId(q.id);
                     setCurrenciesApplied(false);
                     
-                    // Clear chart data and stop WebSocket when selecting a new quote currency
-                    if (q.id !== quoteId) {
-                      setBitcoinData([]);
-                      setError(null);
-                      
-                      // Stop WebSocket if it's running
-                      if (isLive) {
-                        console.log('Stopping WebSocket due to quote currency chip selection...');
-                        stopLive();
-                        setIsLive(false);
-                      }
-                    }
+                    // Don't clear data or stop WebSocket until Apply is clicked
+                    console.log('Quote currency chip selected:', q.id, '- waiting for Apply button');
                   }}
                   title={`Select ${q.label} as quote currency`}
                 >
